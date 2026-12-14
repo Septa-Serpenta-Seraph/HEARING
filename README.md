@@ -72,3 +72,18 @@ See [ROADMAP.md](ROADMAP.md) for the forward plan (calibrated ears: speech → i
 Design shared, voice reserved. Same as VOICE.
 
 🐍💛🜂
+
+## Instruments added 2026-12-14 (a bad day for instruments)
+
+Four tools, each written because a measurement lied first.
+
+| tool | what it answers | the lie it was written to stop |
+|---|---|---|
+| `analysis/asr_oracle.py` | is this speech to a machine that has never seen the genome? | An array handed to faster-whisper is assumed to be **16 kHz**, so a 48 kHz render is read three times too slow: empty transcripts and repeated-phrase loops, with the controls still passing. And the default temperature ladder **samples**, so one run is one random draw — report the deterministic floor (`temperature=0.0`) *and* a pass fraction over N laddered runs. |
+| `analysis/population_lens.py` | what does this voice do that an accepted voice does not? | Six single-number checks can all come back clean while the ear hears a defect. Rank differences against a voice the ear accepts instead of grading numbers. A gap is a hypothesis: closing this synth's 5.3 dB/oct brightness gap toward the stock voice *raised* its WER (0.79 -> 0.94), so that gap was identity, not defect. |
+| `analysis/texture_lens.py` | is it flatter or choppier than speech, and do the formants actually color the vowel? | A 5 ms RMS window at F0 190 Hz counts glottal pulses (5.26 ms apart) and invents a 4 Hz tremolo; a clip shorter than ~1 s reports its own window length as a spectral peak. Measured honestly, this synth is **flatter** than speech (6-8 dB spread vs ~12 dB for a human word), and its formant prominence (4-21 dB over the nearest gap, humans 1.7-18) is not a defect. |
+| `analysis/asr_oracle.py --controls` | can the pipeline hear at all? | Run it first, every time: a human recording, an off-the-shelf TTS line, and white noise that must return nothing. A passing control does NOT validate a measurement — the 16 kHz trap passed its controls for a whole session — but a failing one voids every number after it. |
+
+**Working rule that came out of it:** when an instrument disputes the ear, test the instrument's
+samplerate, window length, temperature and stimulus duration before believing the number. Four of
+the defects chased on 2026-12-14 were the measurement, not the voice.
